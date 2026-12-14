@@ -1,22 +1,21 @@
 <!doctype html>
 <html lang="en">
     <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <title>Somker's Survey</title>
     </head>
     <body>
-        <!--<center>-->
         <h1>Smoker's Survey</h1>
         <div>
             <form name="smoker's-survey">
                 <div><label for="name">Siapa nama anda?</label></div>
-                <div><input type="text" name="name" id="name" /></div>
+                <div><input type="text" name="name" id="name"/></div>
 
                 <div><label for="age">Berapa umur anda?</label></div>
-                <div><input type="number" name="age" id="age" /></div>
+                <div><input type="number" name="age" id="age"/></div>
 
-                <div role="radiogroup" aria-labelledby="gender-group-label">
+                <div>
                     <p id="gender-group-label">Apa jenis kelamin anda?</p>
                     <input
                         type="radio"
@@ -97,8 +96,11 @@
                         <label for="ciggar-es">Esse</label>
                     </div>
                 </div>
+                <div>
+                    <button type="submit">Submit</button>
+                    <button type="reset">Reset</button>
+                </div>
             </form>
         </div>
-        <!--</center>-->
     </body>
 </html>
