@@ -56,6 +56,25 @@ body {
     margin-bottom: 0;
 }
 
+.gform-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.gform-body th,
+.gform-body td {
+    border: 1px solid #dadce0;
+    padding: 8px 16px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.gform-body th {
+    background-color: #f8f9fb;
+    font-weight: 500;
+}
+
 .gform-question > * {
     margin-bottom: 8px;
 }
