@@ -10,145 +10,238 @@
             href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="./style.css" />
+        <!--<link rel="stylesheet" href="./style.css" />-->
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <style type="text/tailwindcss">
+            @theme {
+                --font-roboto: "Roboto", Arial, sans-serif;
+
+                --color-page: #f0ebf8;
+                --color-surface: #ffffff;
+                --color-surface-subtle: #f8f9fb;
+                --color-surface-hover: #f1f3f4;
+                --color-line: #dadce0;
+                --color-ink: #202124;
+                --color-brand: #673ab7;
+                --color-brand-hover: #5e35b1;
+            }
+
+            @layer base {
+                input[type="radio"],
+                input[type="checkbox"] {
+                    @apply m-0 me-[0.5em] size-4 cursor-pointer accent-brand;
+                }
+
+                input[type="text"],
+                input[type="number"] {
+                    @apply w-[90%] border-0 border-b border-line py-2 text-sm outline-none transition-[border-color] duration-200 w-full;
+
+                    &:focus {
+                        @apply -mb-px border-b-2 border-brand;
+                    }
+                }
+
+                button {
+                    @apply text-sm;
+                }
+
+                button[type="submit"] {
+                    @apply cursor-pointer rounded border-0 bg-brand px-6 py-2.5 font-medium text-surface;
+
+                    &:hover {
+                        @apply bg-brand-hover;
+                    }
+                }
+
+                button[type="reset"] {
+                    @apply cursor-pointer rounded border-0 bg-transparent px-4 py-2.5 font-medium text-brand;
+
+                    &:hover {
+                        @apply bg-surface-hover;
+                    }
+                }
+
+                a {
+                    @apply text-brand no-underline border-b border-b-line pb-1;
+
+                    &:hover {
+                        @apply underline;
+                    }
+                }
+            }
+
+            @layer components {
+                .gform-option {
+                    @apply flex w-fit cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-surface-hover;
+
+                    & > * {
+                        @apply align-middle;
+                    }
+
+                    & > input {
+                        @apply ms-[1em];
+                    }
+
+                    & label {
+                        @apply cursor-pointer;
+                    }
+                }
+
+                .gform-label {
+                    @apply mb-2 font-medium text-base;
+                }
+
+                .gform-options {
+                    @apply flex flex-col gap-1 text-sm;
+                }
+
+                .gform-label {
+                    @apply mb-2 font-medium;
+                }
+            }
+        </style>
     </head>
-    <body>
-        <div class="gform-card">
-            <div class="gform-body">
-                <h1>Smoker's Survey</h1>
-                <a href="table/index.html">Lihat data survei</a>
-                <form id="smoker's-survey" name="smoker's-survey">
-                    <div class="gform-question">
-                        <label class="gform-label" for="name">
-                            Siapa nama anda?
-                        </label>
-                        <div class="gform-input">
-                            <input type="text" name="name" id="name" />
-                        </div>
+    <body
+        class="m-0 min-h-screen bg-surface-subtle font-roboto text-sm text-ink p-6"
+    >
+        <div
+            class="mx-auto w-full max-w-[640px] rounded-lg border border-line border-t-[10px] border-t-brand bg-surface p-8 flex-col"
+        >
+            <h1 class="my-3 text-3xl font-semi-bold">Smoker's Survey</h1>
+            <a href="table/index.html" class="my-0">Lihat data survei</a>
+            <form
+                id="smoker's-survey"
+                name="smoker's-survey"
+                class="flex flex-col gap-2 h-full mt-8 mb-4"
+            >
+                <div class="gform-question">
+                    <label class="gform-label" for="name">
+                        Siapa nama anda?
+                    </label>
+                    <div class="gform-input">
+                        <input type="text" name="name" id="name" />
                     </div>
-                    <div class="gform-question">
-                        <label class="gform-label" for="age">
-                            Berapa umur anda?
-                        </label>
-                        <input type="number" name="age" id="age" />
-                    </div>
+                </div>
+                <div class="gform-question">
+                    <label class="gform-label" for="age">
+                        Berapa umur anda?
+                    </label>
+                    <input type="number" name="age" id="age" />
+                </div>
 
-                    <div
-                        class="gform-question"
-                        role="radiogroup"
-                        aria-labelledby="gender-group-label"
-                    >
-                        <div class="gform-label" id="gender-group-label">
-                            Apa jenis kelamin anda?
+                <div
+                    class="gform-question"
+                    role="radiogroup"
+                    aria-labelledby="gender-group-label"
+                >
+                    <div class="gform-label" id="gender-group-label">
+                        Apa jenis kelamin anda?
+                    </div>
+                    <div class="gform-options">
+                        <div class="gform-option">
+                            <input
+                                type="radio"
+                                id="gender-male"
+                                name="gender"
+                                value="male"
+                            />
+                            <label for="gender-male">Laki-laki</label>
                         </div>
-                        <div class="gform-options">
-                            <div class="gform-option">
-                                <input
-                                    type="radio"
-                                    id="gender-male"
-                                    name="gender"
-                                    value="male"
-                                />
-                                <label for="gender-male">Laki-laki</label>
-                            </div>
-                            <div class="gform-option">
-                                <input
-                                    type="radio"
-                                    id="gender-female"
-                                    name="gender"
-                                    value="female"
-                                />
-                                <label for="gender-female">Perempuan</label>
-                            </div>
+                        <div class="gform-option">
+                            <input
+                                type="radio"
+                                id="gender-female"
+                                name="gender"
+                                value="female"
+                            />
+                            <label for="gender-female">Perempuan</label>
                         </div>
                     </div>
+                </div>
 
-                    <div
-                        class="gform-question"
-                        role="radiogroup"
-                        aria-labelledby="smoker-group-label"
-                    >
-                        <div class="gform-label" id="smoker-group-label">
-                            Apa anda perokok?
+                <div
+                    class="gform-question"
+                    role="radiogroup"
+                    aria-labelledby="smoker-group-label"
+                >
+                    <div class="gform-label" id="smoker-group-label">
+                        Apa anda perokok?
+                    </div>
+                    <div class="gform-options">
+                        <div class="gform-option">
+                            <input
+                                type="radio"
+                                id="smoker-yes"
+                                name="smoker"
+                                value="yes"
+                            />
+                            <label for="smoker-yes">Ya</label>
                         </div>
-                        <div class="gform-options">
-                            <div class="gform-option">
-                                <input
-                                    type="radio"
-                                    id="smoker-yes"
-                                    name="smoker"
-                                    value="yes"
-                                />
-                                <label for="smoker-yes">Ya</label>
-                            </div>
-                            <div class="gform-option">
-                                <input
-                                    type="radio"
-                                    id="smoker-no"
-                                    name="smoker"
-                                    value="no"
-                                />
-                                <label for="smoker-no">Tidak</label>
-                            </div>
+                        <div class="gform-option">
+                            <input
+                                type="radio"
+                                id="smoker-no"
+                                name="smoker"
+                                value="no"
+                            />
+                            <label for="smoker-no">Tidak</label>
                         </div>
                     </div>
+                </div>
 
-                    <div
-                        class="gform-question"
-                        role="group"
-                        aria-labelledby="ciggar-group-label"
-                    >
-                        <div class="gform-label" id="ciggar-group-label">
-                            Jika anda perokok, rokok apa yang anda pernah coba?
+                <div
+                    class="gform-question"
+                    role="group"
+                    aria-labelledby="ciggar-group-label"
+                >
+                    <div class="gform-label" id="ciggar-group-label">
+                        Jika anda perokok, rokok apa yang anda pernah coba?
+                    </div>
+                    <div class="gform-options">
+                        <div class="gform-option">
+                            <input
+                                type="checkbox"
+                                id="ciggar-gg"
+                                name="ciggar"
+                                value="ciggar-gg"
+                            />
+                            <label for="ciggar-gg">Gudang Garam Filter</label>
                         </div>
-                        <div class="gform-options">
-                            <div class="gform-option">
-                                <input
-                                    type="checkbox"
-                                    id="ciggar-gg"
-                                    name="ciggar"
-                                    value="ciggar-gg"
-                                />
-                                <label for="ciggar-gg"
-                                    >Gudang Garam Filter</label
-                                >
-                            </div>
-                            <div class="gform-option">
-                                <input
-                                    type="checkbox"
-                                    id="ciggar-ls"
-                                    name="ciggar"
-                                    value="ciggar-ls"
-                                />
-                                <label for="ciggar-ls">Lucky Strike</label>
-                            </div>
-                            <div class="gform-option">
-                                <input
-                                    type="checkbox"
-                                    id="ciggar-mb"
-                                    name="ciggar"
-                                    value="ciggar-mb"
-                                />
-                                <label for="ciggar-mb">Marlboro</label>
-                            </div>
-                            <div class="gform-option">
-                                <input
-                                    type="checkbox"
-                                    id="ciggar-es"
-                                    name="ciggar"
-                                    value="ciggar-es"
-                                />
-                                <label for="ciggar-es">Esse</label>
-                            </div>
+                        <div class="gform-option">
+                            <input
+                                type="checkbox"
+                                id="ciggar-ls"
+                                name="ciggar"
+                                value="ciggar-ls"
+                            />
+                            <label for="ciggar-ls">Lucky Strike</label>
+                        </div>
+                        <div class="gform-option">
+                            <input
+                                type="checkbox"
+                                id="ciggar-mb"
+                                name="ciggar"
+                                value="ciggar-mb"
+                            />
+                            <label for="ciggar-mb">Marlboro</label>
+                        </div>
+                        <div class="gform-option">
+                            <input
+                                type="checkbox"
+                                id="ciggar-es"
+                                name="ciggar"
+                                value="ciggar-es"
+                            />
+                            <label for="ciggar-es">Esse</label>
                         </div>
                     </div>
+                </div>
 
-                    <div class="gform-actions">
-                        <button type="submit">Submit</button>
-                        <button type="reset">Reset</button>
-                    </div>
-                </form>
-            </div>
+                <div class="flex gap-2 mt-6">
+                    <button type="submit">Submit</button>
+                    <button type="reset">Reset</button>
+                </div>
+            </form>
         </div>
         <script type="text/javascript" src="util-script.js" defer></script>
         <script type="text/javascript" src="script.js" defer></script>
