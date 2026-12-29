@@ -10,7 +10,48 @@
             href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="../style.css" />
+        <!--<link rel="stylesheet" href="../style.css" />-->
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <style type="text/tailwindcss">
+            @theme {
+                --font-roboto: "Roboto", Arial, sans-serif;
+
+                --color-page: #f0ebf8;
+                --color-surface: #ffffff;
+                --color-surface-subtle: #f8f9fb;
+                --color-surface-hover: #f1f3f4;
+                --color-line: #dadce0;
+                --color-ink: #202124;
+                --color-brand: #673ab7;
+                --color-brand-hover: #5e35b1;
+            }
+
+            @layer base {
+                button {
+                    @apply text-sm;
+                }
+
+                a {
+                    @apply text-brand no-underline border-b border-b-line pb-1;
+
+                    &:hover {
+                        @apply underline;
+                    }
+                }
+
+                th,
+                td {
+                    @apply border border-line px-2 py-4 text-left align-top;
+                }
+
+                th {
+                    @apply bg-surface-subtle font-semibold;
+                }
+            }
+
+            @layer components {
+            }
+        </style>
 
         <script
             src="https://code.jquery.com/jquery-4.1.0.min.js"
@@ -18,25 +59,27 @@
             crossorigin="anonymous"
         ></script>
     </head>
-    <body>
-        <div class="gform-card">
-            <div class="gform-body">
-                <h1>Smoker's Survey Data</h1>
-                <a href="../index.html">Kembali ke form</a>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama</th>
-                            <th>Umur</th>
-                            <th>Jenis Kelamin</th>
-                            <th>Perokok</th>
-                            <th>Rokok yang Pernah Dicoba</th>
-                        </tr>
-                    </thead>
-                    <tbody id="table-body"></tbody>
-                </table>
-            </div>
+    <body
+        class="m-0 min-h-screen bg-surface-subtle font-roboto text-sm text-ink p-6"
+    >
+        <div
+            class="m-auto w-full max-w-[640px] rounded-lg border border-line border-t-[10px] border-t-brand bg-surface p-8 flex-col"
+        >
+            <h1 class="my-3 text-3xl font-semi-bold">Smoker's Survey Data</h1>
+            <a href="../index.html">Kembali ke form</a>
+            <table class="w-full border-collapse text-base">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>Umur</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Perokok</th>
+                        <th>Rokok yang Pernah Dicoba</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
         </div>
         <script type="text/javascript" src="../util-script.js" defer></script>
         <script type="text/javascript" src="table-script.js" defer></script>
