@@ -1,45 +1,95 @@
 # Smoker's survey
 
-This project is a survey application built with HTML, CSS, and vanilla JavaScript. It collects responses through a questionnaire form and saves them in browser `localStorage`. A separate table page then reads that stored data and renders every submission dynamically.
+This project is a survey application that collects responses on a questionnaire form, stores them in browser `localStorage`, and displays the submissions on a table page.
+
+The project originally used plain CSS and vanilla DOM methods. This revision replaces custom CSS with Tailwind CSS v4 and replaces vanilla DOM calls with jQuery.
 
 ![Preview](preview.gif)
 
-## How the data flows
+## How the stack evolved
 
-The project uses `localStorage` to pass data between two HTML pages. Here is how each step works.
+The sections below follow the transition from plain HTML/CSS and native DOM scripting to Tailwind CSS and jQuery.
 
-### 1. Intercepting the submit event and gathering inputs
+### 1. Replacing custom CSS with Tailwind CSS
 
-When the user submits the form, `e.preventDefault()` stops the browser from doing a default page reload.
+The original project relied on an external `style.css` file. That stylesheet had manual rules for colors, Google Forms-like card containers, radio options, and tables.
 
-The script uses `FormData` to extract the single-value fields: name, age, gender, and smoker status. Checkboxes need separate handling because a user can select multiple cigarette brands. `querySelectorAll` grabs all checked boxes, and `Array.from().map()` collects their values into an array.
+The new setup loads Tailwind CSS v4 in the browser through `@tailwindcss/browser@4`. Instead of maintaining separate class files, theme variables sit directly inside a `<style type="text/tailwindcss">` block:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-roboto: "Roboto", Arial, sans-serif;
+
+    --color-page: #f0ebf8;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f8f9fb;
+    --color-surface-hover: #f1f3f4;
+    --color-line: #dadce0;
+    --color-ink: #202124;
+    --color-brand: #673ab7;
+    --color-brand-hover: #5e35b1;
+  }
+
+  @layer base {
+    input[type="radio"],
+    input[type="checkbox"] {
+      @apply m-0 me-[0.5em] size-4 cursor-pointer accent-brand;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      @apply w-full border-0 border-b border-line py-2 text-sm outline-none transition-[border-color] duration-200;
+
+      &:focus {
+        @apply -mb-px border-b-2 border-brand;
+      }
+    }
+
+    button[type="submit"] {
+      @apply cursor-pointer rounded border-0 bg-brand px-6 py-2.5 font-medium text-surface;
+
+      &:hover {
+        @apply bg-brand-hover;
+      }
+    }
+  }
+</style>
+```
+
+Layout containers now use utility classes directly on HTML elements. The form card uses `mx-auto w-full max-w-[640px] rounded-lg border border-line border-t-[10px] border-t-brand bg-surface p-8`, which produces the card appearance without custom class definitions.
+
+### 2. Handling form submission with jQuery
+
+In the vanilla implementation, form listening used `document.getElementById` and `addEventListener`.
+
+The rewrite imports jQuery 4 and replaces those lookups with jQuery selectors. Because the form ID has an apostrophe (`smoker's-survey`), the selector escapes it with backslashes (`$("#smoker\\'s-survey")`).
+
+`FormData` still reads standard form fields, but it receives the underlying DOM node via `formEl[0]`. Checked checkboxes are selected using jQuery selector syntax `$('input[name="ciggar"]:checked')`:
 
 ```javascript
-formEl.addEventListener("submit", (e) => {
+const formEl = $("#smoker\\'s-survey");
+formEl.on("submit", function (e) {
   e.preventDefault();
 
-  const form = new FormData(formEl);
+  const form = new FormData(formEl[0]);
   let formData = Object.fromEntries(form.entries());
 
-  const checkedBoxes = document.querySelectorAll(
-    'input[name="ciggar"]:checked',
-  );
+  const checkedBoxes = $('input[name="ciggar"]:checked');
   const selectedCiggar = Array.from(checkedBoxes).map((box) => box.value);
 
   formData = { ...formData, ciggar: selectedCiggar };
 
   setLocalSurveyData(formData);
-
-  e.currentTarget.reset();
-  window.location.href = "table/index.html";
 });
 ```
 
-### 2. Saving data to local storage
+### 3. Persisting survey data in local storage
 
-Browser `localStorage` only stores strings. To persist objects and arrays, the data must be serialized to JSON before writing, and parsed back to JavaScript objects when reading.
+The storage mechanism in `util-script.js` handles data exchange between the form page and the table page.
 
-The helper function `getLocalSurveyData` reads the key `"survey-data"` from `localStorage` and parses it. If no data exists yet, it returns an empty array. The function `setLocalSurveyData` pulls the existing list, pushes the new response object, and saves the updated list back as a JSON string.
+`localStorage` only accepts strings. The functions `getLocalSurveyData` and `setLocalSurveyData` serialize records to JSON on save and parse them back into objects on read:
 
 ```javascript
 const getLocalSurveyData = () =>
@@ -54,91 +104,29 @@ const setLocalSurveyData = (value) => {
 };
 ```
 
-After saving the entry, the form resets and redirects the browser to `table/index.html`.
+### 4. Replacing manual DOM construction with jQuery elements
 
-### 3. Loading saved entries on the table page
+In the initial version, creating rows required a 10-line helper function named `createEl` along with individual `document.createElement`, `setAttribute`, and `textContent` calls for every cell.
 
-When `table/index.html` loads, it runs `table-script.js`. The script calls `getLocalSurveyData()` to retrieve all stored survey records from `localStorage`.
-
-```javascript
-const tableBody = document.getElementById("table-body");
-const localData = getLocalSurveyData();
-```
-
-### 4. Converting raw form values into display labels
-
-The form stores compact identifiers such as `"male"`, `"yes"`, and `"ciggar-gg"`. The table needs readable text for display.
-
-Lookup objects map each stored code to its display label. The function `convertSurveyData` loops through the records and replaces the raw keys with their text equivalents.
+With jQuery, `createEl` is deleted. The table generation logic maps each survey response into an array of cell values, wraps each value in a `$("<td>", { text: value })` call, and attaches them to a `$("<tr>")` element:
 
 ```javascript
-const genderMap = {
-  male: "Laki-laki",
-  female: "Perempuan",
-};
+const rows = convertSurveyData(localData).map((data, index) => {
+  const cells = [
+    index + 1,
+    data.name || "",
+    data.age || "",
+    data.gender || "",
+    data.smoker || "",
+    (data.ciggar || []).join(", "),
+  ];
 
-const smokerMap = {
-  yes: "Ya",
-  no: "Tidak",
-};
-
-const ciggarMap = {
-  "ciggar-gg": "Gudang Garam",
-  "ciggar-ls": "Lucky Strike",
-  "ciggar-mb": "Marlboro",
-  "ciggar-es": "Esse",
-};
-
-function convertSurveyData(data) {
-  return data.map((bio) => ({
-    ...bio,
-    gender: genderMap[bio.gender] ?? bio.gender,
-    smoker: smokerMap[bio.smoker] ?? bio.smoker,
-    ciggar: bio.ciggar.map((brand) => ciggarMap[brand] ?? brand),
-  }));
-}
-```
-
-### 5. Building table rows dynamically
-
-The script iterates over each converted record and builds table cells using a DOM helper function called `createEl`.
-
-The helper sets attributes and text content on a new element:
-
-```javascript
-function createEl(tag, attrs = {}, text = "") {
-  const el = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    el.setAttribute(key, value);
-  }
-  if (text) {
-    el.textContent = text;
-  }
-  return el;
-}
-```
-
-The rendering loop creates a row for each entry, joins multiple cigarette brands with commas, and appends the row to `<tbody>`:
-
-```javascript
-convertSurveyData(localData).forEach((data, index) => {
-  const tr = createEl("tr");
-
-  const noTd = createEl("td", {}, index + 1);
-  const nameTd = createEl("td", {}, data.name || "");
-  const ageTd = createEl("td", {}, data.age || "");
-  const genderTd = createEl("td", {}, data.gender || "");
-  const smokerTd = createEl("td", {}, data.smoker || "");
-
-  const ciggarsTd = createEl("td");
-  const ciggars = data.ciggar || [];
-  let ciggarDisplay = "";
-  ciggars.forEach((ciggar, index) => {
-    ciggarDisplay += ciggar + (index === ciggars.length - 1 ? "" : ", ");
-  });
-  ciggarsTd.textContent = ciggarDisplay;
-
-  tr.append(noTd, nameTd, ageTd, genderTd, smokerTd, ciggarsTd);
-  tableBody.append(tr);
+  return $("<tr>").append(
+    cells.map((value) => $("<td>", { text: value })[0]),
+  )[0];
 });
+
+tableBody.append(...rows);
 ```
+
+Joining brand values with `(data.ciggar || []).join(", ")` also removes the manual string concatenation loop used in the vanilla version.
