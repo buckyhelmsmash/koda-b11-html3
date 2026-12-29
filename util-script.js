@@ -8,14 +8,3 @@ const setLocalSurveyData = (value) => {
 
   window.localStorage.setItem("survey-data", newData);
 };
-
-function createEl(tag, attrs = {}, text = "") {
-  const el = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    el.setAttribute(key, value);
-  }
-  if (text) {
-    el.textContent = text;
-  }
-  return el;
-}

@@ -1,8 +1,6 @@
 const tableBody = document.getElementById("table-body");
 const localData = getLocalSurveyData();
 
-console.log(localData);
-
 const genderMap = {
   male: "Laki-laki",
   female: "Perempuan",
@@ -29,23 +27,20 @@ function convertSurveyData(data) {
   }));
 }
 
-convertSurveyData(localData).forEach((data, index) => {
-  const tr = createEl("tr");
+const rows = convertSurveyData(localData).map((data, index) => {
+  console.log("converted", data);
+  const cells = [
+    index + 1,
+    data.name || "",
+    data.age || "",
+    data.gender || "",
+    data.smoker || "",
+    (data.ciggar || []).join(", "),
+  ];
 
-  const noTd = createEl("td", {}, index + 1);
-  const nameTd = createEl("td", {}, data.name || "");
-  const ageTd = createEl("td", {}, data.age || "");
-  const genderTd = createEl("td", {}, data.gender || "");
-  const smokerTd = createEl("td", {}, data.smoker || "");
-
-  const ciggarsTd = createEl("td");
-  const ciggars = data.ciggar || [];
-  let ciggarDisplay = "";
-  ciggars.forEach((ciggar, index) => {
-    ciggarDisplay += ciggar + (index === ciggars.length - 1 ? "" : ", ");
-  });
-  ciggarsTd.textContent = ciggarDisplay;
-
-  tr.append(noTd, nameTd, ageTd, genderTd, smokerTd, ciggarsTd);
-  tableBody.append(tr);
+  return $("<tr>").append(
+    cells.map((value) => $("<td>", { text: value })[0]),
+  )[0];
 });
+console.log("rows", rows);
+tableBody.append(...rows);
